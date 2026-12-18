@@ -7,7 +7,8 @@
 #include "LVGL_Driver.h"
 #include "ui/ui.h"
 
-/* Start the LVGL task only after building the UI, keeping LVGL initialization
+/* Local control preview only: no UART/CAN transport or vehicle acquisition.
+ * Start the LVGL task only after building the UI, keeping LVGL initialization
  * and object creation serialized. Later UI work runs in this task's callbacks. */
 extern void lvgl_task(void *arg);
 

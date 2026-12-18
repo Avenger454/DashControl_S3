@@ -1,18 +1,47 @@
-Esp32 Round Display for a digital gauge cluster
-This project is source-available and free for personal and educational use.
-Commercial use is NOT permitted.
+# Firebird DASH CONTROL
 
-### *****Please do not use these files to sell this to others.  I made these so that those wanting to modify their dash/cluster dont have to spend an arm and a leg to do so.***** ###
+480 x 480 ESP32-S3 2.1-inch A-pillar control touchscreen. This repository is
+source-available for personal/educational use; commercial use is not permitted.
+Existing LICENSE terms remain unchanged.
 
-https://youtu.be/t7H6pevep40
+Use feature/dash-control-cleanup for the cleaned local-preview build. It is
+based on feature/dash-control-ui. Main still contains the earlier AFR/boost
+UART receiver and is not the current control-interface baseline.
 
-1. Install [visual studio code](https://code.visualstudio.com/Download)
-2. Install the ESP-IDF extension(shown here: https://www.waveshare.com/wiki/ESP32-P4-WIFI6-Touch-LCD-3.4C#Introduction_to_ESP-IDF_and_Environment_Setup_.28VSCode_Column.29)
-    * Open VSCode Package Manager
-    * Search for the official ESP-IDF ide extension
-3. Open this repo folder in VS code
-4. Plug in Esp32s3/screen via usb c
-5. Set target device to esp32s3(see "Description of Bottom Toolbar of VSCode User Interface" in the waveshare link above)
-6. Build 
+## Current behavior
 
-7. Flash
+- Home, gauge selection, per-gauge page previews, transmission mode preview,
+  display brightness and settings menus.
+- Transmission mode bounded to 1..8. No PRND, shifting or trans-brake commands.
+- All remote gauge/page/mode choices are local previews with offline labels.
+  Future placeholder page names are not claims of implemented remote layouts.
+- Local backlight slider and night mode work on this touchscreen. Startup
+  brightness is 75 percent; local page defaults are fixed.
+- No UART/CAN transport, vehicle acquisition, persistent accounting or SD code.
+
+Cleanup preserves all UI/visual resources and hardware driver configuration.
+The startup buzzer-off helper remains because EXIO initialization uses it.
+LVGL task starts after UI construction. Preserve PSRAM and GT911 configuration.
+
+## Build and test
+
+Use the existing VS Code ESP-IDF environment and esp32s3 target:
+
+```
+idf.py build
+```
+
+Do not retarget or overwrite local SDK/port settings. Hardware builds and
+visual/touch/FPS checks of this cleanup remain pending. See STATUS.md for the
+on-device checklist and AGENTS.md for architectural constraints.
+
+```
+python tests/run_host_tests.py
+```
+
+Host tests require a C compiler (CC, default cc). They compile actual startup
+and extracted callbacks with fake drivers/LVGL. They verify state transitions
+and call order, not rendered pixels, SDK linkage or physical touch behavior.
+
+Future Gateway/gauge transport and TurboLamik mode selection require verified,
+coordinated protocol definitions before any remote commands are implemented.

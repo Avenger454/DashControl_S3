@@ -7,7 +7,6 @@ idf_component_register(
             "Touch_Driver/esp_lcd_touch/esp_lcd_touch.c"
             "LVGL_Driver/LVGL_Driver.c"
             "I2C_Driver/I2C_Driver.c"
-            "SD_Card/SD_MMC.c"
             "Buzzer/Buzzer.c"                             
             "ui/ui.c"
             "ui/screens/ui_Screen1.c"
@@ -31,13 +30,6 @@ idf_component_register(
             driver
             esp_timer
             esp_lcd
-            fatfs
-            vfs
             freertos
-            esp_wifi
-            spi_flash
-            nvs_flash
-            bt  
-            esp_adc
             lvgl
 )
