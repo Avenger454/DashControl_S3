@@ -13,3 +13,8 @@ with tempfile.TemporaryDirectory() as work:
   exe=work/name
   subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-Wno-unused-variable","-Wno-misleading-indentation","-I",str(root/"tests/stubs"),"-I",str(work),str(root/"tests"/(name+".c")),"-o",str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
+
+ for name,defines in [("test_actions",["-DDASH_CONTROL_CAN_BENCH=1"]),("test_control_can",[])]:
+  exe=work/(name+"_bench")
+  subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-Wno-unused-variable","-Wno-misleading-indentation","-I",str(root/"tests/stubs"),"-I",str(root/"main"),"-I",str(work)]+defines+[str(root/"tests"/(name+".c")),"-o",str(exe)],check=True)
+  subprocess.run([str(exe)],check=True)

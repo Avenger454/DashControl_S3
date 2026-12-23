@@ -45,3 +45,10 @@ and call order, not rendered pixels, SDK linkage or physical touch behavior.
 
 Future Gateway/gauge transport and TurboLamik mode selection require verified,
 coordinated protocol definitions before any remote commands are implemented.
+
+## Isolated Dash Control page test (new branch)
+
+See [DASH_PAGE_CAN](docs/DASH_PAGE_CAN.md) for CAN wiring, console setup,
+opt-in flags and bench validation. Only SPEEDO ROAD and VAC/BOOST are
+controlled. All other controls are local previews, no real vehicle TX.
+The original preview/demo and standalone SPEEDO CAN bench remain available.

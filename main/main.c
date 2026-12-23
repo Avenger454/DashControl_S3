@@ -7,7 +7,14 @@
 #include "LVGL_Driver.h"
 #include "ui/ui.h"
 
-/* Local control preview only: no UART/CAN transport or vehicle acquisition.
+#ifndef DASH_CONTROL_CAN_BENCH
+#define DASH_CONTROL_CAN_BENCH 0
+#endif
+#if DASH_CONTROL_CAN_BENCH
+#include "control_can.h"
+#endif
+
+/* Local control preview by default; optional isolated CAN page control.
  * Start the LVGL task only after building the UI, keeping LVGL initialization
  * and object creation serialized. Later UI work runs in this task's callbacks. */
 extern void lvgl_task(void *arg);
@@ -20,6 +27,9 @@ void app_main(void)
     Touch_Init();
     Set_Backlight(0);
     LVGL_Init();
+#if DASH_CONTROL_CAN_BENCH
+    (void)control_can_init();
+#endif
     ui_init();
     BaseType_t result = xTaskCreatePinnedToCore(lvgl_task, "lvgl_task",
                                                8192, NULL, 5, NULL, 1);

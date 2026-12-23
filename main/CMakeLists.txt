@@ -1,6 +1,12 @@
+if(DASH_CONTROL_CAN_BENCH)
+    set(CAN_SRCS "control_can.c")
+    set(CAN_REQS esp_driver_twai)
+endif()
+
 idf_component_register(
     SRCS
             "main.c"
+            ${CAN_SRCS}
             "EXIO/TCA9554PWR.c"
             "LCD_Driver/ST7701S.c"
             "Touch_Driver/GT911.c"
@@ -32,4 +38,9 @@ idf_component_register(
             esp_lcd
             freertos
             lvgl
+            ${CAN_REQS}
 )
+
+if(DASH_CONTROL_CAN_BENCH)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE DASH_CONTROL_CAN_BENCH=1)
+endif()

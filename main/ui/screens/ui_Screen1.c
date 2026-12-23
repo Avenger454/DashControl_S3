@@ -2,6 +2,12 @@
 #include "ST7701S.h"
 #include <stdint.h>
 #include <stdio.h>
+#ifndef DASH_CONTROL_CAN_BENCH
+#define DASH_CONTROL_CAN_BENCH 0
+#endif
+#if DASH_CONTROL_CAN_BENCH
+#include "control_can.h"
+#endif
 
 LV_FONT_DECLARE(Schoolbell_24);
 LV_FONT_DECLARE(Doto_Extra_Bold_84);
@@ -11,7 +17,10 @@ static unsigned mode = 1, selected_gauge, selected_page[4];
 static unsigned brightness = 75, day_brightness = 75;
 static bool night;
 static const char *gauges[] = {"SPEEDO", "TACH", "INFO1", "INFO2"};
-/* Local previews only. No remote protocol or command IDs are assumed. */
+/* Placeholder pages remain local previews. Only ROAD and VAC/BOOST are supported remotely. */
+#if DASH_CONTROL_CAN_BENCH
+static control_can_result_t page_request;
+#endif
 static const char *pages[4][3] = {
     {"ROAD", "VAC / BOOST", "TRIP"},
     {"ROAD", "ENGINE", "SHIFT"},
@@ -50,11 +59,24 @@ static void action(lv_event_t *e)
         lv_label_set_text_fmt(mode_caption, "MODE %u", mode);
     } else if(id == PAGE_PREV || id == PAGE_NEXT) {
         unsigned *p = &selected_page[selected_gauge];
+#if DASH_CONTROL_CAN_BENCH
+        if(selected_gauge == 0) {
+            /* Both arrows toggle two actual pages; third is not implemented. */
+            *p = (*p + 1) % 2;
+            page_request = control_can_speedo_page(*p);
+        } else
+#endif
         *p = id == PAGE_NEXT ? (*p + 1) % 3 : (*p + 2) % 3;
         show(GAUGE_PAGE);
     } else if(id == DEFAULTS) {
         for(unsigned i = 0; i < 4; ++i) selected_page[i] = 0;
+#if DASH_CONTROL_CAN_BENCH
+        page_request = control_can_speedo_page(0);
+        selected_gauge = 0;
+        show(GAUGE_PAGE);
+#else
         show(GAUGES);
+#endif
     } else show(id);
 }
 
@@ -128,8 +150,13 @@ static void show(unsigned page)
             button("TRANSMISSION", 246, 164, 172, 96, TRANSMISSION, true);
             button("DISPLAY", 62, 274, 172, 96, DISPLAY, false);
             button("SETTINGS", 246, 274, 172, 96, SETTINGS, false);
+#if DASH_CONTROL_CAN_BENCH
+            label(content, "BENCH - SPEEDO ONLY", 80, 389, 320,
+                  LV_FONT_DEFAULT, 0xFFB040);
+#else
             label(content, "REMOTE DISPLAYS OFFLINE", 80, 389, 320,
                   LV_FONT_DEFAULT, 0x80B6D0);
+#endif
         } else {
             for(unsigned i = 0; i < 4; ++i)
                 button(gauges[i], 62 + (i % 2) * 184, 164 + (i / 2) * 106,
@@ -169,8 +196,13 @@ static void show(unsigned page)
         label(content, "Fixed startup pages\nCritical information first",
               80, 171, 320, &Schoolbell_24, 0xFFFFFF);
         button("DEFAULT PAGES", 92, 256, 296, 64, DEFAULTS, false);
+#if DASH_CONTROL_CAN_BENCH
+        label(content, "BENCH - defaults apply to SPEEDO",
+              70, 344, 340, LV_FONT_DEFAULT, 0xFFB040);
+#else
         label(content, "Local preview - not sent to gauges",
               70, 344, 340, LV_FONT_DEFAULT, 0x80B6D0);
+#endif
     } else if(page == GAUGE_PAGE) {
         label(content, gauges[selected_gauge], 100, 166, 280,
               &Schoolbell_24, 0xFFFFFF);
@@ -178,6 +210,15 @@ static void show(unsigned page)
         button(">", 356, 218, 70, 84, PAGE_NEXT, false);
         label(content, pages[selected_gauge][selected_page[selected_gauge]],
               129, 237, 222, &Schoolbell_24, 0xFFFFFF);
+#if DASH_CONTROL_CAN_BENCH
+        if(selected_gauge == 0) {
+            const char *status = !control_can_ready() ? "BENCH - CAN OFFLINE" :
+                page_request == CONTROL_CAN_SUBMITTED ? "BENCH - REQUEST UNCONFIRMED" :
+                page_request == CONTROL_CAN_FAILED ? "BENCH - REQUEST FAILED" :
+                "BENCH - SELECT PAGE";
+            label(content, status, 70, 344, 340, LV_FONT_DEFAULT, 0xFFB040);
+        } else
+#endif
         label(content, "PREVIEW - GAUGE OFFLINE", 70, 344, 340,
               LV_FONT_DEFAULT, 0x80B6D0);
     }
