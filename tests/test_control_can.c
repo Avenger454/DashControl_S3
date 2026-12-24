@@ -15,6 +15,14 @@ int main(void)
  fake_fail_send=true;assert(control_can_speedo_page(0)==CONTROL_CAN_FAILED&&submissions==1);
  fake_fail_send=false;assert(control_can_speedo_page(0)==CONTROL_CAN_SUBMITTED&&submissions==2);
  expected[3]=0;expected[6]=1;assert(!memcmp(last_message.data,expected,8));
+ fake_state=TWAI_STATE_BUS_OFF;
+ assert(!strcmp(state_name(fake_state),"bus-off"));
+ assert(control_can_speedo_page(1)==CONTROL_CAN_FAILED&&submissions==2);
+ fake_state=TWAI_STATE_RECOVERING;
+ assert(!control_can_ready());
+ fake_started=false;
+ assert(control_can_speedo_page(1)==CONTROL_CAN_FAILED&&submissions==2);
+ fake_started=true;
  fake_state=0;assert(control_can_speedo_page(1)==CONTROL_CAN_FAILED&&submissions==2);
  puts("PASS no startup TX, GPIO43/44, NO_ACK single-shot, literal page frames, request failure handling");
 }

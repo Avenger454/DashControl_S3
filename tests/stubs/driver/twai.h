@@ -2,12 +2,16 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
+#include "esp_intr_alloc.h"
 #define ESP_OK 0
 #define ESP_FAIL 1
 #define TWAI_MODE_NO_ACK 1
+#define TWAI_STATE_STOPPED 0
 #define TWAI_STATE_RUNNING 1
+#define TWAI_STATE_BUS_OFF 2
+#define TWAI_STATE_RECOVERING 3
 typedef int esp_err_t;
-typedef struct {int tx_io,rx_io,mode,tx_queue_len,rx_queue_len;} twai_general_config_t;
+typedef struct {int tx_io,rx_io,mode,tx_queue_len,rx_queue_len,intr_flags;} twai_general_config_t;
 typedef struct {int unused;} twai_timing_config_t;
 typedef struct {uint32_t acceptance_code,acceptance_mask;bool single_filter;} twai_filter_config_t;
 typedef struct {uint32_t identifier;unsigned extd,rtr,ss;uint8_t data_length_code,data[8];} twai_message_t;
@@ -20,6 +24,7 @@ static unsigned submissions,uninstalls;
 static twai_message_t last_message;
 static inline const char *esp_err_to_name(esp_err_t e){return e?"ERR":"OK";}
 static inline esp_err_t twai_driver_install(const twai_general_config_t *g,const twai_timing_config_t*t,const twai_filter_config_t*f){
+ assert(g->intr_flags==ESP_INTR_FLAG_LOWMED);
  (void)t;assert(g->tx_io==43&&g->rx_io==44&&g->mode==TWAI_MODE_NO_ACK&&g->tx_queue_len==0&&g->rx_queue_len==4);
  assert(f->single_filter&&f->acceptance_code==(0x510u<<21)&&f->acceptance_mask==~(0x7ffu<<21));
  return fake_fail_install?ESP_FAIL:ESP_OK;

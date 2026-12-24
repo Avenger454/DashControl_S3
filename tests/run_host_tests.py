@@ -9,7 +9,7 @@ brightness=source[source.index("static void apply_brightness("):source.index("st
 with tempfile.TemporaryDirectory() as work:
  work=pathlib.Path(work)
  (work/"actions_under_test.h").write_text(state+"\nstatic void show(unsigned page);\n"+action+brightness)
- for name in ["test_startup","test_actions"]:
+ for name in ["test_startup","test_actions","test_cst820"]:
   exe=work/name
   subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-Wno-unused-variable","-Wno-misleading-indentation","-I",str(root/"tests/stubs"),"-I",str(work),str(root/"tests"/(name+".c")),"-o",str(exe)],check=True)
   subprocess.run([str(exe)],check=True)

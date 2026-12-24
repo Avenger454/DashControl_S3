@@ -3,13 +3,18 @@ if(DASH_CONTROL_CAN_BENCH)
     set(CAN_REQS esp_driver_twai)
 endif()
 
+set(TOUCH_SOURCE "Touch_Driver/GT911.c")
+if(DASH_CONTROL_CST820)
+    set(TOUCH_SOURCE "cst820.c")
+endif()
+
 idf_component_register(
     SRCS
             "main.c"
             ${CAN_SRCS}
             "EXIO/TCA9554PWR.c"
             "LCD_Driver/ST7701S.c"
-            "Touch_Driver/GT911.c"
+            ${TOUCH_SOURCE}
             "Touch_Driver/esp_lcd_touch/esp_lcd_touch.c"
             "LVGL_Driver/LVGL_Driver.c"
             "I2C_Driver/I2C_Driver.c"
@@ -43,4 +48,8 @@ idf_component_register(
 
 if(DASH_CONTROL_CAN_BENCH)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE DASH_CONTROL_CAN_BENCH=1)
+endif()
+
+if(DASH_CONTROL_LCD_21)
+    set_property(SOURCE "LCD_Driver/ST7701S.c" APPEND PROPERTY COMPILE_DEFINITIONS DASH_CONTROL_LCD_21=1)
 endif()

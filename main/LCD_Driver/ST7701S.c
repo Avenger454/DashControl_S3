@@ -62,6 +62,9 @@ ST7701S_handle ST7701S_newObject(int SDA, int SCL, int CS, char channel_select, 
 void ST7701S_screen_init(ST7701S_handle St7701S_handle, unsigned char type)
 {
     if (type == 1){
+#ifdef DASH_CONTROL_LCD_21
+    #include "st7701_21.inc"
+#else
     // 2.8inch
     SPI_WriteComm(0xFF);     
     SPI_WriteData(0x77);   
@@ -321,6 +324,7 @@ void ST7701S_screen_init(ST7701S_handle St7701S_handle, unsigned char type)
     SPI_WriteData(0x00);   
 
     SPI_WriteComm(0x29);
+#endif
     }
 }
 
@@ -375,6 +379,33 @@ void ST7701S_WriteData(ST7701S_handle St7701S_handle, uint8_t data)
 }
 
 
+#ifdef DASH_CONTROL_LCD_21
+esp_err_t ST7701S_reset(void)
+{
+    Set_EXIO(TCA9554_EXIO1,false);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    Set_EXIO(TCA9554_EXIO1,true);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    return ESP_OK;
+}
+
+esp_err_t ST7701S_CS_EN(void)
+{
+    Set_EXIO(TCA9554_EXIO3,true);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    Set_EXIO(TCA9554_EXIO3,false);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    return ESP_OK;
+}
+esp_err_t ST7701S_CS_Dis(void)
+{
+    Set_EXIO(TCA9554_EXIO3,false);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    Set_EXIO(TCA9554_EXIO3,true);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    return ESP_OK;
+}
+#else
 esp_err_t ST7701S_reset(void)
 {
     Set_EXIO(TCA9554_EXIO1,false);
@@ -396,6 +427,7 @@ esp_err_t ST7701S_CS_Dis(void)
     vTaskDelay(pdMS_TO_TICKS(10));
     return ESP_OK;
 }
+#endif
 
 #if CONFIG_EXAMPLE_AVOID_TEAR_EFFECT_WITH_SEM
 SemaphoreHandle_t sem_vsync_end;
@@ -420,10 +452,18 @@ esp_lcd_panel_handle_t panel_handle = NULL;
 void LCD_Init(void)
 {
     /********************* LCD *********************/
+#ifdef DASH_CONTROL_LCD_21
+    ESP_LOGI(LCD_TAG, "Waveshare 2.1 inch ST7701");
+    ST7701S_reset();
+    ST7701S_CS_EN();
+    vTaskDelay(pdMS_TO_TICKS(100));
+    ST7701S_handle st7701s = ST7701S_newObject(LCD_MOSI, LCD_SCLK, LCD_CS, SPI2_HOST, SPI_METHOD);
+#else
     ST7701S_reset();
     vTaskDelay(pdMS_TO_TICKS(100));
     ST7701S_handle st7701s = ST7701S_newObject(LCD_MOSI, LCD_SCLK, LCD_CS, SPI2_HOST, SPI_METHOD);
     ST7701S_CS_EN();
+#endif
     
     ST7701S_screen_init(st7701s, 1);
     #if CONFIG_EXAMPLE_AVOID_TEAR_EFFECT_WITH_SEM
@@ -474,9 +514,15 @@ void LCD_Init(void)
             .hsync_back_porch = 10,
             .hsync_front_porch = 50,
             .hsync_pulse_width = 8,
+#ifdef DASH_CONTROL_LCD_21
+            .vsync_back_porch = 8,
+            .vsync_front_porch = 8,
+            .vsync_pulse_width = 3,
+#else
             .vsync_back_porch = 18,
             .vsync_front_porch = 8,
             .vsync_pulse_width = 2,
+#endif
             .flags.pclk_active_neg = false,
         },
         .flags.fb_in_psram = true, // allocate frame buffer in PSRAM
