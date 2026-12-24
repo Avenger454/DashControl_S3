@@ -4,9 +4,9 @@
 source-available for personal/educational use; commercial use is not permitted.
 Existing LICENSE terms remain unchanged.
 
-Use feature/dash-control-cleanup for the cleaned local-preview build. It is
-based on feature/dash-control-ui. Main still contains the earlier AFR/boost
-UART receiver and is not the current control-interface baseline.
+Main includes the local preview and the opt-in Waveshare 2.1-inch CAN
+bench profile. See the build instructions below for the tested configuration.
+The next development phase is 0.9.0.
 
 ## Current behavior
 
@@ -48,7 +48,7 @@ coordinated protocol definitions before any remote commands are implemented.
 
 ## Waveshare 2.1-inch isolated bench build
 
-On feature/dash-control-can use ESP-IDF 5.5.6 and a separate ESP32-S3
+On main use ESP-IDF 5.5.6 and a separate ESP32-S3
 sdkconfig with USB Serial/JTAG as the primary console, UART console off,
 16 MB flash, octal PSRAM and the existing display settings. The baseline
 archive includes the effective sdkconfig and dependency lock. Keep the
